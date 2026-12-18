@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1e1b4b">
-<title>Correção Flash Multi • v1.1 (12Q • Áreas Editáveis & Bloqueio)</title>
+<title>Correção Flash Multi • v1.3 (12Q • SISU + PROUNI + Pesos/Mínimos)</title>
 <style>
   :root {
     --navy: #1e1b4b;
@@ -363,7 +363,7 @@
     </div>
   </div>
   <div class="top-actions">
-    <span class="ver-pill">v1.1</span>
+    <span class="ver-pill">v1.3</span>
     <button type="button" class="help-btn" onclick="openHelpModal()" title="Ajuda e Regras">?</button>
   </div>
 </header>
@@ -697,33 +697,42 @@
       </div>
     </div>
 
-    <!-- ==================== SEÇÃO SISU 2025 (MAT + CN) ==================== -->
+    <!-- ==================== COMPARADOR MULTI-BASE (SISU + PROUNI + PESOS/MÍNIMOS) ==================== -->
     <div class="card card-accent" id="sisuCard" style="margin-top:12px;">
-      <div class="eyebrow">PROJEÇÃO DIAGNÓSTICA • SISU (MATEMÁTICA + NATUREZA)</div>
+      <div class="eyebrow">PROJEÇÃO DIAGNÓSTICA • SISU + PROUNI + PESOS E MÍNIMOS</div>
       <div class="card-header">
-        <h2 class="card-title">Comparador SISU 2025 (Ampla Concorrência)</h2>
-        <span class="disc-tag" id="sisuStatusBadge">Aguardando base</span>
+        <h2 class="card-title">Comparador de Cortes, Bolsas e Pesos</h2>
+        <span class="disc-tag" id="sisuStatusBadge">Aguardando bases</span>
       </div>
-      <p class="card-desc">Cruza a nota ENEM estimada pela <strong>TRI considerando apenas os blocos marcados como Matemática e Ciências da Natureza</strong> com as notas de corte reais do SISU 2025. <em>Atenção: trata-se de uma projeção diagnóstica relativa à turma.</em></p>
+      <p class="card-desc">Cruza a nota ENEM estimada pela <strong>TRI das áreas ativas</strong> com <code>sisu_base.json</code>, <code>prouni_base.json</code> e <code>sisu_pesos.json</code> (pesos e notas mínimas por área, incluindo cotas). <em>Trata-se de uma projeção diagnóstica relativa à turma.</em></p>
+
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="progModeSelect">Programa para verificação:</label>
+        <select id="progModeSelect" onchange="renderSisuResults()">
+          <option value="BOTH">Ambos (SISU + PROUNI)</option>
+          <option value="SISU">SISU (Vagas Públicas)</option>
+          <option value="PROUNI">PROUNI (Bolsas em Instituições Privadas)</option>
+        </select>
+      </div>
 
       <div style="background:#f8faff;border:1px solid #c7d2fe;border-radius:10px;padding:10px;margin-bottom:10px;">
-        <div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;">1. Mapeamento das Áreas Variáveis para o SISU:</div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;">1. Mapeamento das Áreas:</div>
         <div id="sisuAreaMapGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
       </div>
 
       <div style="background:#f8faff;border:1px solid #c7d2fe;border-radius:10px;padding:10px;margin-bottom:10px;">
-        <div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;">2. Base de Notas de Corte (<code>sisu.json</code>):</div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;">2. Bases de Cortes, Bolsas e Pesos (GitHub Pages):</div>
         <div class="grid-2" style="gap:6px;">
           <button type="button" class="btn btn-primary btn-sm" onclick="loadSisuFromServer()">Carregar do GitHub Pages</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="triggerFile('sisuCsvInput')">Importar CSV / JSON</button>
         </div>
-        <input type="file" id="sisuCsvInput" accept=".json,.csv,application/json,text/csv" style="display:none" onchange="handleSisuFileImport(event)">
+        <input type="file" id="sisuCsvInput" accept=".json,.csv,application/json,text/csv" multiple style="display:none" onchange="handleSisuFileImport(event)">
         <div class="msg-box" id="sisuLoadMsg" style="margin-top:8px;"></div>
       </div>
 
       <div class="grid-2" style="gap:8px;margin-bottom:8px;">
         <div>
-          <label class="field-label" for="sisuStudentSelect">Estudante (TRI MAT+CN):</label>
+          <label class="field-label" for="sisuStudentSelect">Estudante (TRI):</label>
           <select id="sisuStudentSelect" onchange="renderSisuResults()"></select>
         </div>
         <div>
@@ -737,23 +746,40 @@
         </div>
       </div>
 
-      <div style="margin-bottom:10px;">
-        <label class="field-label" for="sisuSearchInput">Buscar curso ou universidade (ex.: Medicina, UFSC, Engenharia):</label>
-        <input type="text" id="sisuSearchInput" placeholder="Digite para filtrar..." oninput="renderSisuResults()">
+      <div class="grid-2" style="gap:8px;margin-bottom:8px;">
+        <div>
+          <label class="field-label" for="sisuCotaSelect">Modalidade / Cota (Pesos):</label>
+          <select id="sisuCotaSelect" onchange="renderSisuResults()">
+            <option value="ALL">Todas as modalidades</option>
+            <option value="AC">AC (Ampla Concorrência)</option>
+            <option value="LB_EP">LB_EP</option>
+            <option value="LI_EP">LI_EP</option>
+            <option value="LB_PPI">LB_PPI</option>
+            <option value="LI_PPI">LI_PPI</option>
+            <option value="LB_PCD">LB_PCD</option>
+            <option value="LI_PCD">LI_PCD</option>
+            <option value="LB_Q">LB_Q</option>
+            <option value="LI_Q">LI_Q</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="sisuSearchInput">Buscar curso ou IES:</label>
+          <input type="text" id="sisuSearchInput" placeholder="Ex.: Medicina, UFSC, Chapecó" oninput="renderSisuResults()">
+        </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span id="sisuStudentScorePill" class="grade-pill max" style="font-size:12px;">Nota MAT+CN: —</span>
-        <span id="sisuMatchCount" style="font-size:11.5px;color:var(--muted);font-weight:700;">0 cursos</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <span id="sisuStudentScorePill" class="grade-pill max" style="font-size:12px;">Nota TRI: —</span>
+        <span id="sisuMatchCount" style="font-size:11.5px;color:var(--muted);font-weight:700;">0 ofertas</span>
       </div>
 
       <div id="sisuDistortionWarn" class="msg-box msg-info" style="display:none;background:#fffbeb;border-color:#fcd34d;color:#92400e;margin-bottom:8px;"></div>
-      <div style="overflow-x:auto;max-height:380px;overflow-y:auto;border:1px solid #e0e7ff;border-radius:10px;">
+      <div style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid #e0e7ff;border-radius:10px;">
         <table class="data-table" id="sisuResultsTable">
-          <tr><td style="text-align:center;color:var(--muted);padding:14px;">Clique em <strong>Calcular Simulação TRI</strong> acima e carregue a base SISU para ver os cursos.</td></tr>
+          <tr><td style="text-align:center;color:var(--muted);padding:14px;">Clique em <strong>Carregar do GitHub Pages</strong> ou <strong>Calcular Simulação TRI</strong> para cruzar cortes, bolsas e pesos.</td></tr>
         </table>
       </div>
-    </div>
+    </div>    </div>
 
   </section>
 
@@ -2703,14 +2729,19 @@ function runTRI() {
 
 
 
-// ==================== MÓDULO SISU (MATEMÁTICA + NATUREZA) ====================
+// ==================== MÓDULO MULTI-BASE (SISU + PROUNI + PESOS/MÍNIMOS) ====================
 var sisuData = {
-  edicao: 2025,
-  loaded: false,
-  records: [] // [sigla, municipio, uf, curso, grau, turno, vagas, nota]
+  edicao: 2026,
+  loadedSisu: false,
+  loadedProuni: false,
+  loadedPesos: false,
+  sisuRecords: [],
+  prouniRecords: [],
+  pesosByKey: {},
+  pesosByCurso: {},
+  pesosRecords: []
 };
 
-// Default mapping for the 4 blocks: 'CN' (Natureza), 'MAT' (Matemática), 'IGNORE' (Ignorar no SISU)
 function getSisuAreaMap() {
   if (!Array.isArray(state.sisuAreaMap) || state.sisuAreaMap.length !== 4) {
     state.sisuAreaMap = state.disciplines.map(function(d) {
@@ -2752,6 +2783,51 @@ function updateSisuAreaMap(idx, val) {
   state.sisuAreaMap = map;
   saveState();
   renderSisuResults();
+}
+
+function normKey(s) {
+  return String(s || '').trim().toUpperCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Z0-9]+/g, ' ').trim();
+}
+
+function indexPesosRecords(records) {
+  sisuData.pesosRecords = Array.isArray(records) ? records : [];
+  sisuData.pesosByKey = {};
+  sisuData.pesosByCurso = {};
+  for (var i = 0; i < sisuData.pesosRecords.length; i++) {
+    var r = sisuData.pesosRecords[i];
+    // Supports both AC-only [co, sigla, mun, uf, curso, grau, turno, vagas, pesos, minimos]
+    // and full [co, sigla, mun, uf, curso, grau, turno, vagas, mod, cota, bonus, pesos, minimos]
+    var isFull = r.length >= 13;
+    var sigla = r[1] || '';
+    var mun = r[2] || '';
+    var uf = r[3] || '';
+    var curso = r[4] || '';
+    var turno = r[6] || '';
+    var cota = isFull ? (r[9] || 'AC') : 'AC';
+    var pesos = isFull ? r[11] : r[8];
+    var minimos = isFull ? r[12] : r[9];
+    var entry = { cota: cota, pesos: pesos, minimos: minimos, vagas: r[7] || 0 };
+
+    var kFull = normKey(sigla) + '|' + normKey(mun) + '|' + normKey(uf) + '|' + normKey(curso) + '|' + normKey(turno) + '|' + normKey(cota);
+    if (!sisuData.pesosByKey[kFull]) sisuData.pesosByKey[kFull] = entry;
+
+    var kCurso = normKey(sigla) + '|' + normKey(uf) + '|' + normKey(curso);
+    if (!sisuData.pesosByCurso[kCurso]) sisuData.pesosByCurso[kCurso] = entry;
+  }
+  sisuData.loadedPesos = sisuData.pesosRecords.length > 0;
+}
+
+function findPesosForOffer(sigla, mun, uf, curso, turno, cotaPref) {
+  if (!sisuData.loadedPesos) return null;
+  var cotasToTry = cotaPref && cotaPref !== 'ALL' ? [cotaPref, 'AC'] : ['AC'];
+  for (var i = 0; i < cotasToTry.length; i++) {
+    var kFull = normKey(sigla) + '|' + normKey(mun) + '|' + normKey(uf) + '|' + normKey(curso) + '|' + normKey(turno) + '|' + normKey(cotasToTry[i]);
+    if (sisuData.pesosByKey[kFull]) return sisuData.pesosByKey[kFull];
+  }
+  var kCurso = normKey(sigla) + '|' + normKey(uf) + '|' + normKey(curso);
+  return sisuData.pesosByCurso[kCurso] || null;
 }
 
 function computeSisuTriScoresForStudent(studentIdx) {
@@ -2822,84 +2898,118 @@ function computeSisuTriScoresForStudent(studentIdx) {
   };
 }
 
+function updateBasesBadge() {
+  var parts = [];
+  if (sisuData.loadedSisu) parts.push('SISU:' + sisuData.sisuRecords.length);
+  if (sisuData.loadedProuni) parts.push('PROUNI:' + sisuData.prouniRecords.length);
+  if (sisuData.loadedPesos) parts.push('PESOS:' + sisuData.pesosRecords.length);
+  var badge = document.getElementById('sisuStatusBadge');
+  if (badge) badge.textContent = parts.length ? parts.join(' | ') : 'Aguardando bases';
+}
+
+function fetchJsonOptional(url, ver) {
+  var sep = url.indexOf('?') === -1 ? '?' : '&';
+  return fetch(url + sep + 'v=' + ver)
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .catch(function() { return null; });
+}
+
 function loadSisuFromServer() {
-  showMsg('sisuLoadMsg', 'Carregando <code>./sisu.json</code>...', 'info');
-  fetch('./sisu.json')
-    .then(function(res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    })
-    .then(function(data) {
-      if (!data || !Array.isArray(data.dados)) throw new Error('Formato inválido');
-      sisuData.edicao = data.edicao || 2025;
-      sisuData.records = data.dados;
-      sisuData.loaded = true;
-      document.getElementById('sisuStatusBadge').textContent = 'SISU ' + sisuData.edicao + ' (' + sisuData.records.length + ')';
-      showMsg('sisuLoadMsg', 'Base SISU <strong>' + sisuData.edicao + '</strong> carregada com <strong>' + sisuData.records.length + ' ofertas</strong> (Ampla Concorrência).', 'ok');
-      renderSisuResults();
-    })
-    .catch(function(err) {
-      showMsg('sisuLoadMsg', '⚠️ Não foi possível carregar automaticamente (' + err.message + '). Se estiver abrindo o HTML local, use o botão <strong>Importar CSV / JSON</strong>.', 'err');
-    });
+  var v = Date.now();
+  showMsg('sisuLoadMsg', 'Carregando <code>sisu_base.json</code>, <code>prouni_base.json</code> e <code>sisu_pesos.json</code>...', 'info');
+  Promise.all([
+    fetchJsonOptional('./sisu_base.json', v).then(function(d) { return d || fetchJsonOptional('./sisu.json', v); }),
+    fetchJsonOptional('./prouni_base.json', v),
+    fetchJsonOptional('./sisu_pesos.json', v).then(function(d) { return d || fetchJsonOptional('./sisu_pesos_completo.json', v); })
+  ]).then(function(res) {
+    var sData = res[0], pData = res[1], wData = res[2];
+    var loadedNames = [];
+    if (sData && Array.isArray(sData.dados)) {
+      sisuData.sisuRecords = sData.dados;
+      sisuData.loadedSisu = true;
+      loadedNames.push('SISU (' + sData.dados.length + ')');
+    }
+    if (pData && Array.isArray(pData.dados)) {
+      sisuData.prouniRecords = pData.dados;
+      sisuData.loadedProuni = true;
+      loadedNames.push('PROUNI (' + pData.dados.length + ')');
+    }
+    if (wData && Array.isArray(wData.dados)) {
+      indexPesosRecords(wData.dados);
+      loadedNames.push('Pesos/Mínimos (' + wData.dados.length + ')');
+    }
+    updateBasesBadge();
+    if (loadedNames.length === 0) {
+      showMsg('sisuLoadMsg', '⚠️ Nenhuma base encontrada no GitHub Pages. Use <strong>Importar CSV / JSON</strong>.', 'err');
+    } else {
+      showMsg('sisuLoadMsg', 'Bases carregadas: <strong>' + loadedNames.join(' • ') + '</strong>.', 'ok');
+    }
+    renderSisuResults();
+  });
 }
 
 function handleSisuFileImport(evt) {
-  var file = evt.target.files && evt.target.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    var txt = e.target.result;
-    try {
-      if (file.name.toLowerCase().endsWith('.json')) {
-        var data = JSON.parse(txt);
-        var arr = Array.isArray(data) ? data : (data.dados || []);
-        sisuData.edicao = data.edicao || 2025;
-        sisuData.records = arr;
-      } else {
-        // Parse CSV (; or ,)
-        var lines = txt.split(/\r?\n/).filter(Boolean);
-        if (lines.length < 2) throw new Error('CSV vazio');
-        var sep = lines[0].indexOf(';') !== -1 ? ';' : ',';
-        var hdr = lines[0].split(sep).map(function(h) { return h.trim().toUpperCase().replace(/"/g, ''); });
-        var idxSigla = hdr.findIndex(function(h) { return h.indexOf('SG_IES') !== -1 || h.indexOf('SIGLA') !== -1; });
-        var idxMun = hdr.findIndex(function(h) { return h.indexOf('MUNICIPIO') !== -1; });
-        var idxUf = hdr.findIndex(function(h) { return h === 'SG_UF_CAMPUS' || h === 'UF'; });
-        var idxCurso = hdr.findIndex(function(h) { return h.indexOf('NO_CURSO') !== -1 || h.indexOf('CURSO') !== -1; });
-        var idxGrau = hdr.findIndex(function(h) { return h.indexOf('GRAU') !== -1; });
-        var idxTurno = hdr.findIndex(function(h) { return h.indexOf('TURNO') !== -1; });
-        var idxVagas = hdr.findIndex(function(h) { return h.indexOf('VAGA') !== -1; });
-        var idxNota = hdr.findIndex(function(h) { return h.indexOf('NOTACORTE') !== -1 || h.indexOf('NOTA_AC') !== -1 || h.indexOf('NOTA') !== -1; });
-        var idxMod = hdr.findIndex(function(h) { return h === 'TIPO_CONCORRENCIA'; });
+  var files = evt.target.files ? Array.from(evt.target.files) : [];
+  if (!files.length) return;
+  var summary = [];
+  var pending = files.length;
 
-        var recs = [];
-        for (var i = 1; i < lines.length; i++) {
-          var cols = lines[i].split(sep).map(function(c) { return c.trim().replace(/^"|"$/g, ''); });
-          if (idxMod !== -1 && cols[idxMod] && cols[idxMod] !== 'AC') continue;
-          var nota = parseFloat((cols[idxNota] || '0').replace(',', '.'));
-          if (!nota || nota <= 0) continue;
-          recs.push([
-            cols[idxSigla] || '',
-            cols[idxMun] || '',
-            cols[idxUf] || '',
-            cols[idxCurso] || '',
-            cols[idxGrau] || '',
-            cols[idxTurno] || '',
-            parseInt(cols[idxVagas], 10) || 0,
-            nota
-          ]);
+  files.forEach(function(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var txt = e.target.result;
+        if (file.name.toLowerCase().endsWith('.json')) {
+          var data = JSON.parse(txt);
+          var arr = Array.isArray(data) ? data : (data.dados || []);
+          var prog = String(data.programa || '').toUpperCase();
+          if (prog === 'PROUNI' || file.name.toLowerCase().indexOf('prouni') !== -1) {
+            sisuData.prouniRecords = arr;
+            sisuData.loadedProuni = true;
+            summary.push('PROUNI (' + arr.length + ')');
+          } else if (data.pesos_RLHMC || data.minimos_RLHMC_media || (data.campos && data.campos.indexOf('pesos_RLHMC') !== -1) || file.name.toLowerCase().indexOf('peso') !== -1) {
+            indexPesosRecords(arr);
+            summary.push('Pesos/Mínimos (' + arr.length + ')');
+          } else {
+            sisuData.sisuRecords = arr;
+            sisuData.loadedSisu = true;
+            summary.push('SISU (' + arr.length + ')');
+          }
+        } else {
+          var lines = txt.split(/\r?\n/).filter(Boolean);
+          var sep = lines[0].indexOf(';') !== -1 ? ';' : ',';
+          var hdr = lines[0].split(sep).map(function(h) { return h.trim().toUpperCase().replace(/"/g, ''); });
+          var idxSigla = hdr.findIndex(function(h) { return h.indexOf('SG_IES') !== -1 || h.indexOf('SIGLA') !== -1; });
+          var idxMun = hdr.findIndex(function(h) { return h.indexOf('MUNICIPIO') !== -1; });
+          var idxUf = hdr.findIndex(function(h) { return h === 'SG_UF_CAMPUS' || h === 'UF'; });
+          var idxCurso = hdr.findIndex(function(h) { return h.indexOf('NO_CURSO') !== -1 || h.indexOf('CURSO') !== -1; });
+          var idxGrau = hdr.findIndex(function(h) { return h.indexOf('GRAU') !== -1; });
+          var idxTurno = hdr.findIndex(function(h) { return h.indexOf('TURNO') !== -1; });
+          var idxVagas = hdr.findIndex(function(h) { return h.indexOf('VAGA') !== -1; });
+          var idxNota = hdr.findIndex(function(h) { return h.indexOf('NOTACORTE') !== -1 || h.indexOf('NOTA') !== -1; });
+          var recs = [];
+          for (var i = 1; i < lines.length; i++) {
+            var cols = lines[i].split(sep).map(function(c) { return c.trim().replace(/^"|"$/g, ''); });
+            var nota = parseFloat((cols[idxNota] || '0').replace(',', '.'));
+            if (!nota || nota <= 0) continue;
+            recs.push([cols[idxSigla]||'', cols[idxMun]||'', cols[idxUf]||'', cols[idxCurso]||'', cols[idxGrau]||'', cols[idxTurno]||'', parseInt(cols[idxVagas],10)||0, nota]);
+          }
+          sisuData.sisuRecords = recs;
+          sisuData.loadedSisu = true;
+          summary.push('CSV (' + recs.length + ')');
         }
-        sisuData.edicao = 2025;
-        sisuData.records = recs;
+      } catch (err) {
+        summary.push('Erro em ' + file.name + ': ' + err.message);
       }
-      sisuData.loaded = true;
-      document.getElementById('sisuStatusBadge').textContent = 'SISU ' + sisuData.edicao + ' (' + sisuData.records.length + ')';
-      showMsg('sisuLoadMsg', 'Arquivo <strong>' + file.name + '</strong> importado com <strong>' + sisuData.records.length + ' ofertas</strong>!', 'ok');
-      renderSisuResults();
-    } catch (err) {
-      showMsg('sisuLoadMsg', '⚠️ Erro ao ler arquivo: ' + err.message, 'err');
-    }
-  };
-  reader.readAsText(file);
+      pending--;
+      if (pending === 0) {
+        updateBasesBadge();
+        showMsg('sisuLoadMsg', 'Importado: <strong>' + summary.join(' • ') + '</strong>.', 'ok');
+        renderSisuResults();
+      }
+    };
+    reader.readAsText(file);
+  });
 }
 
 function populateSisuStudentSelect() {
@@ -2926,7 +3036,7 @@ function renderSisuResults() {
   var areasLabel = scoreObj && scoreObj.areas.length ? scoreObj.areas.join('+') : 'Áreas Ativas';
   pill.textContent = scoreObj
     ? ('Nota ' + areasLabel + ' (' + scoreObj.qCount + 'Q): ' + scoreObj.enem)
-    : 'Nota SISU: —';
+    : 'Nota TRI: —';
 
   var warnEl = document.getElementById('sisuDistortionWarn');
   if (warnEl) {
@@ -2939,59 +3049,95 @@ function renderSisuResults() {
     }
   }
 
-  if (!sisuData.loaded || sisuData.records.length === 0) {
-    countEl.textContent = '0 cursos';
+  var progMode = (document.getElementById('progModeSelect') && document.getElementById('progModeSelect').value) || 'BOTH';
+  var uf = document.getElementById('sisuUfSelect').value;
+  var cotaSel = (document.getElementById('sisuCotaSelect') && document.getElementById('sisuCotaSelect').value) || 'ALL';
+  var q = (document.getElementById('sisuSearchInput').value || '').trim().toLowerCase();
+
+  var combined = [];
+  if ((progMode === 'BOTH' || progMode === 'SISU') && sisuData.loadedSisu) {
+    for (var i = 0; i < sisuData.sisuRecords.length; i++) {
+      var r = sisuData.sisuRecords[i];
+      combined.push({ prog: 'SISU', sigla: r[0], mun: r[1], uf: r[2], curso: r[3], grau: r[4], turno: r[5], vagas: r[6], corte: Number(r[7] || 0), cota: 'AC' });
+    }
+  }
+  if ((progMode === 'BOTH' || progMode === 'PROUNI') && sisuData.loadedProuni) {
+    for (var j = 0; j < sisuData.prouniRecords.length; j++) {
+      var p = sisuData.prouniRecords[j];
+      combined.push({ prog: 'PROUNI', sigla: p[0], mun: p[1], uf: p[2], curso: p[3], grau: p[4], turno: p[5], vagas: p[6], corte: Number(p[7] || 0), cota: 'PROUNI' });
+    }
+  }
+
+  if (combined.length === 0) {
+    countEl.textContent = '0 ofertas';
     return;
   }
 
-  var uf = document.getElementById('sisuUfSelect').value;
-  var q = (document.getElementById('sisuSearchInput').value || '').trim().toLowerCase();
-
-  var filtered = sisuData.records.filter(function(r) {
-    if (uf !== 'ALL' && r[2] !== uf) return false;
+  var filtered = combined.filter(function(item) {
+    if (uf !== 'ALL' && normKey(item.uf) !== normKey(uf)) return false;
     if (q) {
-      var hay = (r[0] + ' ' + r[1] + ' ' + r[3] + ' ' + r[4] + ' ' + r[5]).toLowerCase();
+      var hay = (item.prog + ' ' + item.sigla + ' ' + item.mun + ' ' + item.curso + ' ' + item.grau + ' ' + item.turno).toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
+  }).map(function(item) {
+    var pesoInfo = item.prog === 'SISU' ? findPesosForOffer(item.sigla, item.mun, item.uf, item.curso, item.turno, cotaSel) : null;
+    return Object.assign({}, item, { pesoInfo: pesoInfo });
   });
 
-  // Sort by closeness to student score (or cutoff descending if no score)
+  if (cotaSel !== 'ALL' && sisuData.loadedPesos) {
+    filtered = filtered.filter(function(item) {
+      if (item.prog !== 'SISU') return true;
+      return item.pesoInfo && normKey(item.pesoInfo.cota) === normKey(cotaSel);
+    });
+  }
+
   if (studentScore !== null) {
     filtered.sort(function(a, b) {
-      var passA = studentScore >= a[7] ? 0 : 1;
-      var passB = studentScore >= b[7] ? 0 : 1;
+      var passA = studentScore >= a.corte ? 0 : 1;
+      var passB = studentScore >= b.corte ? 0 : 1;
       if (passA !== passB) return passA - passB;
-      return b[7] - a[7];
+      return b.corte - a.corte;
     });
   } else {
-    filtered.sort(function(a, b) { return b[7] - a[7]; });
+    filtered.sort(function(a, b) { return b.corte - a.corte; });
   }
 
   countEl.textContent = filtered.length + ' oferta(s)';
   var showMax = Math.min(80, filtered.length);
-  var html = '<tr><th>IES / Local</th><th>Curso</th><th>Corte 2025</th><th>Status</th></tr>';
-  for (var i = 0; i < showMax; i++) {
-    var r = filtered[i];
-    var cutoff = r[7];
-    var statusHtml = '—';
-    if (studentScore !== null) {
-      var diff = studentScore - cutoff;
-      if (diff >= 0) {
-        statusHtml = '<span class="grade-pill pass">Passaria (+' + diff.toFixed(1).replace('.', ',') + ')</span>';
-      } else {
-        statusHtml = '<span class="grade-pill fail">' + diff.toFixed(1).replace('.', ',') + ' pts</span>';
-      }
+  var html = '<tr><th>Prog.</th><th>IES / Local</th><th>Curso & Pesos/Mín.</th><th>Corte</th><th>Status</th></tr>';
+
+  for (var k = 0; k < showMax; k++) {
+    var it = filtered[k];
+    var pesoHtml = '';
+    if (it.pesoInfo && Array.isArray(it.pesoInfo.pesos) && Array.isArray(it.pesoInfo.minimos)) {
+      var pw = it.pesoInfo.pesos; // [RED, LC, MAT, CH, CN]
+      var mn = it.pesoInfo.minimos; // [RED, LC, MAT, CH, CN, MEDIA]
+      var minCheck = (studentScore !== null && mn[5] > 1)
+        ? (studentScore >= mn[5] ? '<span style="color:#166534;font-weight:800;">Bate mín. méd. (' + mn[5] + ')</span>' : '<span style="color:#991b1b;font-weight:800;">Abaixo mín. méd. (' + mn[5] + ')</span>')
+        : '';
+      pesoHtml = '<br><small style="color:#334155;">Pesos R/L/M/H/N: <strong>' + pw.join('/') + '</strong> • Mín. M/N: <strong>' + mn[2] + '/' + mn[4] + '</strong>' + (minCheck ? ' • ' + minCheck : '') + '</small>';
     }
+
+    var statusHtml = '—';
+    if (studentScore !== null && it.corte > 0) {
+      var diff = studentScore - it.corte;
+      statusHtml = diff >= 0
+        ? '<span class="grade-pill pass">Passaria (+' + diff.toFixed(1).replace('.', ',') + ')</span>'
+        : '<span class="grade-pill fail">' + diff.toFixed(1).replace('.', ',') + ' pts</span>';
+    }
+
     html += '<tr>'
-      + '<td><strong>' + r[0] + '</strong><br><small style="color:var(--muted);">' + r[1] + '/' + r[2] + '</small></td>'
-      + '<td><strong>' + r[3] + '</strong><br><small style="color:var(--muted);">' + r[4] + ' • ' + r[5] + '</small></td>'
-      + '<td><strong>' + cutoff.toFixed(2).replace('.', ',') + '</strong></td>'
+      + '<td><span class="disc-tag">' + it.prog + '</span></td>'
+      + '<td><strong>' + it.sigla + '</strong><br><small style="color:var(--muted);">' + it.mun + '/' + it.uf + '</small></td>'
+      + '<td><strong>' + it.curso + '</strong><br><small style="color:var(--muted);">' + it.grau + ' • ' + it.turno + '</small>' + pesoHtml + '</td>'
+      + '<td><strong>' + (it.corte > 0 ? it.corte.toFixed(2).replace('.', ',') : '—') + '</strong></td>'
       + '<td>' + statusHtml + '</td>'
       + '</tr>';
   }
+
   if (filtered.length > showMax) {
-    html += '<tr><td colspan="4" style="text-align:center;color:var(--muted);font-size:11px;">Exibindo os primeiros ' + showMax + ' de ' + filtered.length + ' resultados. Refine a busca acima.</td></tr>';
+    html += '<tr><td colspan="5" style="text-align:center;color:var(--muted);font-size:11px;">Exibindo os primeiros ' + showMax + ' de ' + filtered.length + ' resultados. Refine a busca acima.</td></tr>';
   }
   tbl.innerHTML = html;
 }
